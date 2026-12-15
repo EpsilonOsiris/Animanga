@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Animanga</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Animanga</h1>
+    <div id="status" class="status">Conectando…</div>
+  </header>
+
+  <main>
+    <aside>
+      <section class="card">
+        <h2>Nuevo proyecto</h2>
+        <form id="new-form">
+          <label>Nombre <input name="name" placeholder="Capítulo 1" maxlength="80"></label>
+          <label>Páginas (imágenes, .cbz o .zip)
+            <input name="files" type="file" multiple accept=".png,.jpg,.jpeg,.webp,.bmp,.gif,.cbz,.zip" required>
+          </label>
+          <button type="submit">Importar y detectar viñetas</button>
+        </form>
+      </section>
+      <section class="card">
+        <h2>Proyectos</h2>
+        <ul id="project-list" class="list"></ul>
+      </section>
+    </aside>
+
+    <section id="workspace" hidden>
+      <div class="toolbar">
+        <strong id="project-title"></strong>
+        <label>Lectura
+          <select id="direction">
+            <option value="rtl">Derecha → izquierda (manga)</option>
+            <option value="ltr">Izquierda → derecha</option>
+          </select>
+        </label>
+        <button id="redetect" class="secondary">Volver a detectar</button>
+        <button id="save" class="secondary">Guardar</button>
+        <button id="render">Animar y exportar</button>
+      </div>
+      <p class="hint">Haz clic en una viñeta para editarla. Arrastra sobre la página para dibujar una viñeta nueva.</p>
+
+      <div id="job" class="card" hidden>
+        <div class="progress"><div id="job-bar"></div></div>
+        <span id="job-msg"></span>
+      </div>
+      <video id="video" controls hidden></video>
+
+      <div class="layout">
+        <div id="pages" class="pages"></div>
+        <div id="editor" class="card editor" hidden>
+          <h2 id="ed-title">Viñeta</h2>
+          <label>Modo
+            <select id="ed-mode">
+              <option value="kenburns">Ken Burns (rápido, sin IA)</option>
+              <option value="wan">Wan 2.2 (IA, ComfyUI)</option>
+              <option value="static">Fija</option>
+            </select>
+          </label>
+          <label data-for="kenburns">Efecto
+            <select id="ed-effect">
+              <option value="auto">Automático</option>
+              <option value="zoom_in">Acercar</option>
+              <option value="zoom_out">Alejar</option>
+              <option value="pan_left">Paneo a la izquierda</option>
+              <option value="pan_right">Paneo a la derecha</option>
+              <option value="pan_up">Paneo arriba</option>
+              <option value="pan_down">Paneo abajo</option>
+              <option value="shake">Temblor</option>
+            </select>
+          </label>
+          <label>Duración (s) <input id="ed-seconds" type="number" min="0.5" max="20" step="0.5"></label>
+          <label data-for="wan">Prompt de movimiento (inglés)
+            <textarea id="ed-prompt" rows="3" placeholder="Vacío = prompt por defecto del config"></textarea>
+          </label>
+          <button data-for="wan" id="ed-suggest" class="secondary small">Sugerir con Ollama (experimental)</button>
+          <label data-for="wan" class="check"><input id="ed-overlay" type="checkbox"> Volver a poner los globos originales encima</label>
+          <label>Transición a la siguiente
+            <select id="ed-transition">
+              <option value="cut">Corte seco</option>
+              <option value="fade">Fundido</option>
+              <option value="flash">Destello</option>
+              <option value="wan">Transición con IA (Wan A→B)</option>
+            </select>
+          </label>
+          <div class="row">
+            <button id="ed-up" class="secondary small">↑ Antes</button>
+            <button id="ed-down" class="secondary small">↓ Después</button>
+            <button id="ed-bubbles-clear" class="secondary small">Quitar globos</button>
+            <button id="ed-delete" class="danger small">Borrar viñeta</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

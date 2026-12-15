@@ -1,0 +1,24 @@
+# Config local de cada máquina (rutas, puertos, modelos). Copia config.example.yaml.
+config.yaml
+*.local.yaml
+
+# Datos de trabajo: proyectos, páginas importadas, clips y videos generados
+workspace/
+output/
+*.mp4
+*.webm
+!tests/fixtures/*.webm
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+build/
+dist/
+
+# Sistema
+.DS_Store
+Thumbs.db

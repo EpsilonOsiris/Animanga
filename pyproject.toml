@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "animanga"
+version = "0.1.0"
+description = "Animador de manga local con ComfyUI (Wan 2.2), Ollama y ffmpeg"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = [
+    "aiohttp>=3.9",
+    "PyYAML>=6.0",
+    "numpy>=1.26",
+    "Pillow>=10.0",
+    "opencv-python-headless>=4.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+animanga = "animanga.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["animanga*"]
+
+[tool.setuptools.package-data]
+animanga = ["web/*", "defaults.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
