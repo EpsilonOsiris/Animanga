@@ -17,7 +17,19 @@ jobs:
         python: ["3.11", "3.13"]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      # El repo usa ids SHA-256 y actions/checkout aun no los soporta,
+      # asi que se clona a mano con el formato correcto.
+      - name: Checkout (repo SHA-256)
+        shell: bash
+        env:
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/$REPO"
+          git -c protocol.version=2 fetch -q --no-tags --depth=1 origin "+$REF:refs/remotes/ci"
+          git checkout -q --detach refs/remotes/ci
+          git log --oneline -1
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
