@@ -1,0 +1,73 @@
+# Configuración de Animanga.
+#
+# Copia este archivo como config.yaml (está en .gitignore) y ajústalo a tu máquina.
+# Todo lo que dependa de tu PC (URLs, puertos, nombres de modelos) vive aquí,
+# nunca en el código. Lo que no pongas en config.yaml toma estos valores.
+
+server:
+  host: 127.0.0.1        # deja 127.0.0.1 salvo que sepas lo que haces
+  port: 8195
+
+# Carpeta donde se guardan proyectos, páginas importadas, clips y videos.
+workspace: ./workspace
+
+comfyui:
+  url: http://127.0.0.1:8188
+  timeout_s: 900          # tiempo máximo por clip
+  fake: false             # true = cliente falso (sin GPU), útil para probar la UI o en CI
+
+ollama:
+  url: http://127.0.0.1:11434
+  fake: false
+  # Modelo con visión para leer viñetas y sugerir prompts de movimiento (fase 2).
+  # Usa una variante "instruct": las variantes "thinking" gastan miles de tokens antes del JSON.
+  vision_model: qwen3-vl:8b-instruct
+  text_model: qwen3:8b
+
+# Lectura de páginas
+reading:
+  direction: rtl          # rtl = manga japonés (derecha a izquierda), ltr = cómic/manhwa
+  min_panel_area: 0.015   # fracción mínima de la página para contar como viñeta
+  detect_bubbles: true    # detecta globos para volver a ponerlos encima del clip animado
+
+# Video final
+output:
+  width: 1280
+  height: 720
+  fps: 24
+  background: "#000000"   # color de relleno cuando la viñeta no llena el cuadro
+  default_transition: cut # cut | fade | flash
+  transition_s: 0.4
+  crf: 20
+
+# Animación por viñeta
+video:
+  default_mode: kenburns  # kenburns | wan | static
+  default_seconds: 3.0
+  kenburns_effect: auto   # auto | zoom_in | zoom_out | pan_left | pan_right | pan_up | pan_down | shake | static
+
+  # Perfil de hardware para la animación con IA (ver docs/modelos.md):
+  #   wan22_14b_gguf  -> Wan 2.2 I2V A14B en GGUF Q4 + LoRAs LightX2V (probado en 16 GB de VRAM)
+  #   wan22_5b        -> Wan 2.2 TI2V 5B (tarjetas de 8-12 GB)
+  profile: wan22_14b_gguf
+  preset: balanced        # balanced | fast | quality (solo wan22_14b_gguf)
+  resolution: 480p        # 480p | 720p (área objetivo; ancho y alto salen del aspecto de la viñeta)
+  seed: 42
+
+  prompt: "anime style animation, subtle natural motion, gentle breathing, hair and clothes moving softly, camera locked static"
+  negative_prompt: "static, frozen, blurry, motion smear, distorted face, melting eyes, deformed mouth, subtitle, watermark, text, logo, deformed, bad anatomy, extra limbs, fused fingers, flickering, jitter, morphing face, background distortion, camera shake, low quality, jpeg artifacts"
+
+# Nombres de archivo de los modelos tal como los ve ComfyUI.
+# Si los tuyos se llaman distinto, cámbialos aquí. `animanga check` revisa que existan.
+models:
+  wan22_14b_gguf:
+    unet_high: Wan2.2-I2V-A14B-HighNoise-Q4_K_M.gguf
+    unet_low: Wan2.2-I2V-A14B-LowNoise-Q4_K_M.gguf
+    lora_high: wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors
+    lora_low: wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors
+    text_encoder: umt5_xxl_fp8_e4m3fn_scaled.safetensors
+    vae: wan_2.1_vae.safetensors
+  wan22_5b:
+    unet: wan2.2_ti2v_5B_fp16.safetensors
+    text_encoder: umt5_xxl_fp8_e4m3fn_scaled.safetensors
+    vae: wan2.2_vae.safetensors
